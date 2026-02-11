@@ -2,6 +2,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 const express = require('express');
 const app = express();
+//db/db se kyuki humne connect function export kiya h, to hum usko connect naam se import kar rahe h, jisse hum apne database se connect kar sake.
 const connect = require('./db/db');
 connect();
 const cookieParser = require('cookie-parser');

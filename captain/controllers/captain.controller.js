@@ -34,9 +34,13 @@ module.exports.register = async (req, res) => {
 
 module.exports.login = async (req, res) => {
     try {
+        
         const { email, password } = req.body;
         const captain = await captainModel
             .findOne({ email })
+            //select('+password') ka use hum kyu krte hei?
+            //by default password field ko humne select:false kiya hai apne schema me, jisse jab bhi hum captainModel se data fetch karte hai to password field include nahi hota, lekin login ke case me hume password field ki zarurat hoti hai taaki hum user ke entered password ko database me stored hashed password se compare kar sake, isliye hum select('+password') ka use karte hai jisse password field ko explicitly include kar sake.
+            //+password ka matlab hai ki hum password field ko include karna chahte hai, chahe wo schema me select:false kyu na ho, isse hume password field mil jayega jisse hum password comparison kar sake.
             .select('+password');
 
         if (!captain) {
@@ -87,6 +91,7 @@ module.exports.profile = async (req, res) => {
 
 module.exports.toggleAvailability = async (req, res) => {
     try {
+        //yaha pe hmne await captainModel.findById(req.captain._id) kiya hai jisse hm currently logged in captain ke data ko fetch kar sake, phir uske isAvailable field ko toggle kar diya hai, aur finally usko save kar diya hai, jisse captain apne aap ko available ya unavailable set kar sakta hai.
         const captain = await captainModel.findById(req.captain._id);
         captain.isAvailable = !captain.isAvailable;
         await captain.save();
@@ -97,6 +102,8 @@ module.exports.toggleAvailability = async (req, res) => {
     }
 }
 
+//long polling kya hoti hei?
+//long polling ek technique hoti hei jisme client server ko request bhejta hei, aur server us request ko turant respond nahi karta, balki us request ko pending state me rakh leta hei jab tak ki koi naya data available na ho jaye, ya phir timeout na ho jaye. is technique ka use hum real-time applications me karte hei jaha hume server se turant updates chahiye hote hei, jaise ki chat applications, notifications, etc. long polling me client ek request bhejta hei, aur server us request ko hold kar leta hei jab tak ki koi naya data available na ho jaye, aur jab naya data available ho jata hei to server us request ka response bhej deta hei, aur client turant us response ko receive kar leta hei. isse client ko real-time updates milte hei bina baar baar server ko poll kiye.
 module.exports.waitForNewRide = async (req, res) => {
     // Set timeout for long polling (e.g., 30 seconds)
     req.setTimeout(30000, () => {

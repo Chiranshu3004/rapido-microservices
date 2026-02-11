@@ -8,6 +8,7 @@ module.exports.createRide = async (req, res, next) => {
 
 
     const newRide = new rideModel({
+        //yaha _id isliye use kar rahe h kyuki userAuth middleware mei hum user profile ke endpoint ko access kar rahe h, jisse hme user ki details milti h, aur user ki details mei _id hota h, to hum us _id ko yaha use kar rahe h, jisse hum ride create kar sake.
         user: req.user._id,
         pickup,
         destination

@@ -1,3 +1,4 @@
+//we have installed mongoose package to connect our application to the mongodb database in the below schema format, npm i mongoose
 const mongoose = require('mongoose');
 
 
